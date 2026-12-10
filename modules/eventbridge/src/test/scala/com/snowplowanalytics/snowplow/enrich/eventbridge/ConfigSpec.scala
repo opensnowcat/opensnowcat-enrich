@@ -101,7 +101,8 @@ class ConfigSpec extends Specification with CatsEffect {
         io.FeatureFlags(
           false,
           false,
-          tryBase64Decoding = true
+          tryBase64Decoding = true,
+          truncateInvalidFields = false
         ),
         Some(
           io.Experimental(
@@ -202,7 +203,8 @@ class ConfigSpec extends Specification with CatsEffect {
         io.FeatureFlags(
           false,
           false,
-          tryBase64Decoding = true
+          tryBase64Decoding = true,
+          truncateInvalidFields = false
         ),
         Some(
           io.Experimental(

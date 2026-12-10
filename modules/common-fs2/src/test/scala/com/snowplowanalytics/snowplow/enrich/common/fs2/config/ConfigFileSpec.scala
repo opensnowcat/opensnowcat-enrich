@@ -94,7 +94,8 @@ class ConfigFileSpec extends Specification with CatsEffect {
           "featureFlags" : {
             "acceptInvalid": false,
             "legacyEnrichmentOrder": false,
-            "tryBase64Decoding": false
+            "tryBase64Decoding": false,
+            "truncateInvalidFields": false
           },
           "maxJsonDepth": 40,
           "experimental": {
@@ -170,7 +171,8 @@ class ConfigFileSpec extends Specification with CatsEffect {
           "featureFlags" : {
             "acceptInvalid": false,
             "legacyEnrichmentOrder": false,
-            "tryBase64Decoding": false
+            "tryBase64Decoding": false,
+            "truncateInvalidFields": false
           },
           "maxJsonDepth": 40,
           "blobStorage": {
@@ -230,7 +232,8 @@ class ConfigFileSpec extends Specification with CatsEffect {
           "featureFlags" : {
             "acceptInvalid": false,
             "legacyEnrichmentOrder": false,
-            "tryBase64Decoding": false
+            "tryBase64Decoding": false,
+            "truncateInvalidFields": false
           },
           "blobStorage": {
             "gcs": false,

@@ -363,6 +363,13 @@
 
     # Try to base64 decode event if initial Thrift serialization fail
     "tryBase64Decoding": true
+
+    # If set to true, string fields that are longer than the atomic schema allows are
+    # truncated to the maximum length, and the enriched event is emitted instead of a bad row.
+    # Each truncated event increments the invalid_enriched metric, and the names of the
+    # truncated fields are logged at debug level by the InvalidEnriched logger.
+    # When this is true, acceptInvalid has no effect.
+    "truncateInvalidFields": false
   }
 
   # Optional. Configuration for experimental/preview features

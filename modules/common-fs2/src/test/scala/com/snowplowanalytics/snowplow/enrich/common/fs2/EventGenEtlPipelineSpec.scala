@@ -211,7 +211,7 @@ class EventGenEtlPipelineSpec extends Specification with CatsEffect {
       processor,
       dateTime,
       Some(e).validNel,
-      EtlPipeline.FeatureFlags(acceptInvalid = false, legacyEnrichmentOrder = false),
+      EtlPipeline.FeatureFlags(acceptInvalid = false, legacyEnrichmentOrder = false, truncateInvalidFields = false),
       IO.unit
     )
 

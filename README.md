@@ -9,6 +9,24 @@ The OpenSnowcat Enrich is an open-source fork of Snowplow Enrich following the l
 
 OpenSnowcat Enrich provides record-level enrichment only: feeding in 1 raw Snowplow event will yield exactly 1 record out, where a record may be an enriched Snowplow event or a reported bad record.
 
+## Over-length atomic fields
+
+Enrich validates every enriched event against the maximum lengths of the atomic schema's string fields (for example `page_url` is limited to 4096 characters and `se_property` to 1000). Two feature flags control what happens when a field is too long:
+
+| `acceptInvalid` | `truncateInvalidFields` | Result |
+|---|---|---|
+| `false` | `false` | The event is emitted as a bad row (default). |
+| `true` | `false` | The event is emitted unchanged, with the over-length values. |
+| any | `true` | Each over-length field is truncated to its maximum length and the event is emitted. |
+
+Truncation counts characters the same way the validator does (UTF-16 code units, as `String.length` in the JVM), and never splits a surrogate pair, so the result is valid UTF-8. Each event that has one or more fields truncated increments the `invalid_enriched` metric, and the `InvalidEnriched` logger writes the event id and the names of the truncated fields at debug level.
+
+```hocon
+"featureFlags": {
+  "truncateInvalidFields": true
+}
+```
+
 ## Project Resources
  - [Project Website](https://opensnowcat.io/)
 

@@ -1201,6 +1201,54 @@ class EnrichmentManagerSpec extends Specification with EitherMatchers with CatsE
 
       result.map(_ must beRight[EnrichedEvent])
     }
+
+    "truncate an oversized field if truncateInvalidFields is set to true" >> {
+      val result = EnrichmentManager
+        .enrichEvent[IO](
+          enrichmentReg,
+          client,
+          processor,
+          timestamp,
+          RawEvent(api, fatBody, None, source, context),
+          featureFlags = AcceptInvalid.featureFlags.copy(truncateInvalidFields = true),
+          IO.unit
+        )
+        .value
+
+      result.map(_ must beRight.like { case enriched: EnrichedEvent =>
+        enriched.v_tracker must beEqualTo("s" * 100)
+      })
+    }
+
+    "truncate long page_url and se_property values if truncateInvalidFields is set to true" >> {
+      val longUrl = "http://www.example.com/?q=" + "a" * 5000
+      val body = Map(
+        "e" -> "se",
+        "tv" -> "js-0.13.1",
+        "p" -> "web",
+        "url" -> longUrl,
+        "se_ca" -> "category",
+        "se_ac" -> "action",
+        "se_pr" -> "p" * 1500
+      ).toOpt
+      val result = EnrichmentManager
+        .enrichEvent[IO](
+          enrichmentReg,
+          client,
+          processor,
+          timestamp,
+          RawEvent(api, body, None, source, context),
+          featureFlags = AcceptInvalid.featureFlags.copy(truncateInvalidFields = true),
+          IO.unit
+        )
+        .value
+
+      result.map(_ must beRight.like { case enriched: EnrichedEvent =>
+        (enriched.page_url must beEqualTo(longUrl.take(4096))) and
+          (enriched.se_property must beEqualTo("p" * 1000)) and
+          (enriched.se_category must beEqualTo("category"))
+      })
+    }
   }
 }
 
