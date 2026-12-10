@@ -60,7 +60,10 @@ object Enrich {
    * [[Environment]] initialisation, then if `assetsUpdatePeriod` has been specified -
    * they'll be refreshed periodically by [[Assets.updateStream]]
    */
-  def run[F[_]: Async: Temporal, A](env: Environment[F, A]): Stream[F, Unit] = {
+  def run[F[_]: Async: Temporal, A](env: Environment[F, A]): Stream[F, Unit] =
+    run[F, A](env, HealthProbe.noop[F])
+
+  def run[F[_]: Async: Temporal, A](env: Environment[F, A], healthProbe: HealthProbe[F]): Stream[F, Unit] = {
     val enrichmentsRegistry: F[EnrichmentRegistry[F]] = env.enrichments.get.map(_.registry)
     val enrich: Enrich[F] = {
       implicit val rl: RegistryLookup[F] = env.registryLookup
@@ -76,6 +79,7 @@ object Enrich {
 
     val enriched =
       env.source.chunks
+        .evalTap(_ => healthProbe.chunkTaken)
         .evalTap(chunk => Logger[F].debug(s"Starting to process chunk of size ${chunk.size}"))
         .evalTap(chunk => env.metrics.rawCount(chunk.size))
         .map(chunk => chunk.map(a => (a, env.getPayload(a))))
@@ -102,9 +106,9 @@ object Enrich {
           _ <- Logger[F].debug(s"Chunk of size ${chunk.size} sunk in ${end - begin}")
         } yield result
       )
-        .evalMap(env.checkpoint)
+        .evalMap(chunk => env.checkpoint(chunk) *> healthProbe.chunkCheckpointed)
 
-    Stream.eval(runWithShutdown(enriched, sinkAndCheckpoint))
+    Stream.eval(healthProbe.setReady *> runWithShutdown(enriched, sinkAndCheckpoint))
   }
 
   /**

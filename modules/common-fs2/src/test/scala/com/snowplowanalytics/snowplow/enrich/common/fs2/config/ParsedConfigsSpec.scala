@@ -88,7 +88,8 @@ class ParsedConfigsSpec extends Specification with CatsEffect {
             Some(io.MetricsReporters.StatsD("localhost", 8125, Map("app" -> "enrich"), 10.seconds, None)),
             Some(io.MetricsReporters.Stdout(10.seconds, None)),
             true
-          )
+          ),
+          io.HealthProbe(false, 8000, 5.minutes)
         ),
         io.Telemetry(
           false,

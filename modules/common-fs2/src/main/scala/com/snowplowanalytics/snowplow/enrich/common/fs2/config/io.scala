@@ -433,7 +433,31 @@ object io {
     val DefaultPrefix = "snowplow.enrich"
   }
 
-  case class Monitoring(sentry: Option[Sentry], metrics: MetricsReporters)
+  final case class HealthProbe(
+    enabled: Boolean,
+    port: Int,
+    unhealthyAfter: FiniteDuration
+  )
+
+  object HealthProbe {
+    implicit val healthProbeDecoder: Decoder[HealthProbe] =
+      deriveConfiguredDecoder[HealthProbe].emap { probe =>
+        if (probe.port < 1 || probe.port > 65535)
+          s"healthProbe port ${probe.port} in config file must be between 1 and 65535".asLeft
+        else if (probe.unhealthyAfter <= Duration.Zero)
+          "healthProbe unhealthyAfter in config file must be greater than 0".asLeft
+        else
+          probe.asRight
+      }
+    implicit val healthProbeEncoder: Encoder[HealthProbe] =
+      deriveConfiguredEncoder[HealthProbe]
+  }
+
+  case class Monitoring(
+    sentry: Option[Sentry],
+    metrics: MetricsReporters,
+    healthProbe: HealthProbe
+  )
 
   object Monitoring {
     implicit val monitoringDecoder: Decoder[Monitoring] =
