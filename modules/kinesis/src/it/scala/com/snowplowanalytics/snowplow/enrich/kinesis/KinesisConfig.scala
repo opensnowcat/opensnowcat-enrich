@@ -17,7 +17,7 @@ import java.util.UUID
 
 import scala.concurrent.duration._
 
-import com.snowplowanalytics.snowplow.enrich.common.fs2.config.io.{BackoffPolicy, Input, MetricsReporters, Monitoring, Output}
+import com.snowplowanalytics.snowplow.enrich.common.fs2.config.io.{BackoffPolicy, HealthProbe, Input, MetricsReporters, Monitoring, Output}
 
 object KinesisConfig {
 
@@ -68,7 +68,8 @@ object KinesisConfig {
 
   val monitoring = Monitoring(
     None,
-    MetricsReporters(None, None, false)
+    MetricsReporters(None, None, false),
+    HealthProbe(false, 8000, 5.minutes)
   )
 
   private def getEndpoint(localstackPort: Int): String =
