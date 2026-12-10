@@ -94,7 +94,7 @@ object EnrichmentManager {
                enriched.pii = pii.asString
              }
            }
-      _ <- validateEnriched(enriched, raw, processor, featureFlags.acceptInvalid, invalidCount)
+      _ <- validateEnriched(enriched, raw, processor, featureFlags, invalidCount)
     } yield enriched
 
   /**
@@ -750,12 +750,19 @@ object EnrichmentManager {
     enriched: EnrichedEvent,
     raw: RawEvent,
     processor: Processor,
-    acceptInvalid: Boolean,
+    featureFlags: EtlPipeline.FeatureFlags,
     invalidCount: F[Unit]
   ): EitherT[F, BadRow, Unit] =
     EitherT {
 
       //We're using static field's length validation. See more in https://github.com/snowplow/enrich/issues/608
-      AtomicFieldsLengthValidator.validate[F](enriched, raw, processor, acceptInvalid, invalidCount)
+      AtomicFieldsLengthValidator.validate[F](
+        enriched,
+        raw,
+        processor,
+        featureFlags.acceptInvalid,
+        featureFlags.truncateInvalidFields,
+        invalidCount
+      )
     }
 }

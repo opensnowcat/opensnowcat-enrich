@@ -39,8 +39,14 @@ object EtlPipeline {
    *                      If not they will be emitted as bad rows
    * @param legacyEnrichmentOrder Whether to use the incorrect enrichment order which was historically
    *                      used in early versions of enrich-pubsub and enrich-kinesis.
+   * @param truncateInvalidFields Whether string fields longer than the atomic schema allows
+   *                      should be truncated to the maximum length. Takes precedence over acceptInvalid.
    */
-  case class FeatureFlags(acceptInvalid: Boolean, legacyEnrichmentOrder: Boolean)
+  case class FeatureFlags(
+    acceptInvalid: Boolean,
+    legacyEnrichmentOrder: Boolean,
+    truncateInvalidFields: Boolean
+  )
 
   /**
    * A helper method to take a ValidatedMaybeCanonicalInput and transform it into a List (possibly
