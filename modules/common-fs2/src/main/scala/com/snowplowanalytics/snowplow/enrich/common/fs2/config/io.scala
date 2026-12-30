@@ -570,7 +570,8 @@ object io {
   case class FeatureFlags(
     acceptInvalid: Boolean,
     legacyEnrichmentOrder: Boolean,
-    tryBase64Decoding: Boolean
+    tryBase64Decoding: Boolean,
+    truncateInvalidFields: Boolean
   )
 
   object FeatureFlags {
@@ -583,7 +584,8 @@ object io {
     def toCommon(ff: FeatureFlags): CommonFeatureFlags =
       CommonFeatureFlags(
         acceptInvalid = ff.acceptInvalid,
-        legacyEnrichmentOrder = ff.legacyEnrichmentOrder
+        legacyEnrichmentOrder = ff.legacyEnrichmentOrder,
+        truncateInvalidFields = ff.truncateInvalidFields
       )
   }
 

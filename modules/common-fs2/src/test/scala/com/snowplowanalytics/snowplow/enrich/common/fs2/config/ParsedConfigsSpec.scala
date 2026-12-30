@@ -106,6 +106,7 @@ class ParsedConfigsSpec extends Specification with CatsEffect {
         io.FeatureFlags(
           false,
           false,
+          false,
           false
         ),
         Some(

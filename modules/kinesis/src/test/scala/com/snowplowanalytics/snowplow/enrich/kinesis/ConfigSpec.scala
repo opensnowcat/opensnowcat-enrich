@@ -118,6 +118,7 @@ class ConfigSpec extends Specification with CatsEffect {
         io.FeatureFlags(
           false,
           false,
+          false,
           false
         ),
         Some(
@@ -209,6 +210,7 @@ class ConfigSpec extends Specification with CatsEffect {
           None
         ),
         io.FeatureFlags(
+          false,
           false,
           false,
           false

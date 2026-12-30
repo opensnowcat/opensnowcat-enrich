@@ -874,5 +874,6 @@ object EnrichSpec {
       derived_tstamp = Some(Instant.ofEpochMilli(0L))
     )
 
-  val featureFlags = FeatureFlags(acceptInvalid = false, legacyEnrichmentOrder = false, tryBase64Decoding = false)
+  val featureFlags =
+    FeatureFlags(acceptInvalid = false, legacyEnrichmentOrder = false, tryBase64Decoding = false, truncateInvalidFields = false)
 }
