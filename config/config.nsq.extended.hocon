@@ -158,6 +158,19 @@
         # "prefix": "snowplow.enrich."
       }
     }
+
+    # Optional. HTTP endpoints for liveness and readiness probes (e.g. Kubernetes)
+    "healthProbe": {
+      # Set to true to start the HTTP server
+      "enabled": false
+
+      # Port the server listens on
+      "port": 8000
+
+      # GET /health/live returns 503 when records have been read from the input
+      # but none have been checkpointed for this long
+      "unhealthyAfter": "5 minutes"
+    }
   }
 
   # Optional, configure telemetry

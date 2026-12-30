@@ -12,6 +12,13 @@ OpenSnowcat Enrich provides record-level enrichment only: feeding in 1 raw Snowp
 ## Project Resources
  - [Project Website](https://opensnowcat.io/)
 
+## Health probe
+
+Enrich can serve `GET /health/live` and `GET /health/ready` for liveness and readiness probes. It is
+off by default. Set `monitoring.healthProbe.enabled = true` in the config file to turn it on. See
+[docs/HEALTH_PROBE.md](docs/HEALTH_PROBE.md) for the configuration, what each endpoint checks, and
+what it does not detect.
+
 ## Security
 
 If you discover a potential security issue in this project we ask that you notify OpenSnowcat Security directly via email to security@opensnowcat.io. Please do not create a public GitHub issue.

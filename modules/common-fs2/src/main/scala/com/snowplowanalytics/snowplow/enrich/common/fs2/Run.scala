@@ -34,6 +34,7 @@ import com.snowplowanalytics.snowplow.enrich.common.fs2.config.io.{
   BackoffPolicy,
   BlobStorageClients,
   Cloud,
+  HealthProbe => HealthProbeConfig,
   Input,
   Monitoring,
   Output,
@@ -116,7 +117,7 @@ object Run {
                                   getRegion,
                                   file.featureFlags
                                 )
-                              runEnvironment[F, Array[Byte]](env)
+                              runEnvironment[F, Array[Byte]](env, file.monitoring.healthProbe)
                             case input =>
                               val checkpointing = input match {
                                 case retrySettings: RetryCheckpointing =>
@@ -145,7 +146,7 @@ object Run {
                                   getRegion,
                                   file.featureFlags
                                 )
-                              runEnvironment[F, A](env)
+                              runEnvironment[F, A](env, file.monitoring.healthProbe)
                           }
                 } yield exit
             )
@@ -167,10 +168,11 @@ object Run {
     }
 
   private def runEnvironment[F[_]: Async, A](
-    environment: Resource[F, Environment[F, A]]
+    environment: Resource[F, Environment[F, A]],
+    healthProbeConfig: HealthProbeConfig
   ): F[ExitCode] =
-    environment.use { env =>
-      val enrich = Enrich.run[F, A](env)
+    HealthProbe.resource[F](healthProbeConfig).flatMap(probe => environment.map((probe, _))).use { case (healthProbe, env) =>
+      val enrich = Enrich.run[F, A](env, healthProbe)
       val updates = Assets.run[F, A](env.blockingEC, env.shifter, env.semaphore, env.assetsUpdatePeriod, env.assetsState, env.enrichments)
       val telemetry = Telemetry.run[F, A](env)
       val reporting = env.metrics.report
