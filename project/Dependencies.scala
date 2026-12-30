@@ -77,7 +77,7 @@ object Dependencies {
     val gcpSdk = "2.62.1"
     val awsSdk = "2.47.5"
     val kinesisClient = "3.5.1"
-    val kafka = "3.9.2"
+    val kafka = "4.3.2"
     val lz4Java = "1.11.2"
     val mskAuth = "2.3.7"
     val nsqClient = "1.3.0"
@@ -90,7 +90,7 @@ object Dependencies {
     val catsEffect = "3.6.3"
     val fs2PubSub = "0.22.1"
     val fs2Aws = "4.1.0"
-    val fs2Kafka = "3.5.1"
+    val fs2Kafka = "4.3.0"
     val fs2BlobStorage = "0.12.1"
     val azureIdentity = "1.17.0"
     val http4s = "0.23.37"
@@ -198,8 +198,9 @@ object Dependencies {
     val refined = "eu.timepit"                     %% "refined"               % V.refined
     val fs2 = "co.fs2"                             %% "fs2-core"              % V.fs2
     val fs2Io = "co.fs2"                           %% "fs2-io"                % V.fs2
-    val fs2Kafka = ("com.github.fd4s"              %% "fs2-kafka"             % V.fs2Kafka)
+    val fs2Kafka = ("org.typelevel"                %% "fs2-kafka"             % V.fs2Kafka)
       .exclude("org.lz4", "lz4-java")
+      .exclude("org.apache.kafka", "kafka-clients") // Exclude kafka-clients temporarily to use a patched 4.3.2 version to address few transitive vulnerabilities in 4.4.0 version shipped with fs2-kafka 4.3.0
     val kinesisSdk = "software.amazon.awssdk"      % "kinesis"                % V.awsSdk
     val dynamoDbSdk = "software.amazon.awssdk"     % "dynamodb"               % V.awsSdk
     val s3Sdk = "software.amazon.awssdk"           % "s3"                     % V.awsSdk
@@ -350,8 +351,8 @@ object Dependencies {
 
     val kafkaDependencies = Seq(
       fs2Kafka,
-      lz4Java,      // use lz4-java 1.8.1 from at.yawk.lz4 fork to address CVE-2025-12183 (excludes vulnerable 1.8.0 from kafka-clients)
-      kafkaClients, // override kafka-clients 2.8.1 from fs2Kafka to address https://security.snyk.io/vuln/SNYK-JAVA-ORGAPACHEKAFKA-3027430
+      lz4Java,
+      kafkaClients,
       snowplowanAnalyticsSdk,
       mskAuth,
       specs2,
