@@ -5,14 +5,24 @@
   }
 
   "output": {
+    # linger.ms: default changed from 0 to 5 in Kafka 4.0, https://kafka.apache.org/40/getting-started/upgrade/
+    # retries: 0 was the fs2-kafka default before the client upgrade, https://kafka.apache.org/43/configuration/producer-configs/#producerconfigs_retries
     "good": {
       "topicName": "enriched"
       "bootstrapServers": "localhost:9092"
+      "producerConf": {
+        "linger.ms": "0"
+        "retries": "0"
+      }
     }
 
     "bad": {
       "topicName": "bad"
       "bootstrapServers": "localhost:9092"
+      "producerConf": {
+        "linger.ms": "0"
+        "retries": "0"
+      }
     }
   }
   "maxJsonDepth": 40
