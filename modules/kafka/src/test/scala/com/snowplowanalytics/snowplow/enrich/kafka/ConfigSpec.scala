@@ -35,6 +35,9 @@ import com.snowplowanalytics.snowplow.enrich.common.SpecHelpers.adaptersSchemas
 
 class ConfigSpec extends Specification with CatsEffect {
 
+  private val producerDefaults =
+    Map("acks" -> "all", "linger.ms" -> "0", "retries" -> "0", "metadata.recovery.strategy" -> "none")
+
   "parse" should {
     "parse reference example for Kafka" in {
       val configPath = Paths.get(getClass.getResource("/config.kafka.extended.hocon").toURI)
@@ -46,7 +49,8 @@ class ConfigSpec extends Specification with CatsEffect {
             "auto.offset.reset" -> "earliest",
             "session.timeout.ms" -> "45000",
             "enable.auto.commit" -> "false",
-            "group.id" -> "enrich"
+            "group.id" -> "enrich",
+            "metadata.recovery.strategy" -> "none"
           )
         ),
         io.Outputs(
@@ -55,7 +59,7 @@ class ConfigSpec extends Specification with CatsEffect {
             "localhost:9092",
             "app_id",
             Set("app_id"),
-            Map("acks" -> "all"),
+            producerDefaults,
             None
           ),
           Some(
@@ -64,7 +68,7 @@ class ConfigSpec extends Specification with CatsEffect {
               "localhost:9092",
               "app_id",
               Set("app_id"),
-              Map("acks" -> "all"),
+              producerDefaults,
               None
             )
           ),
@@ -73,7 +77,7 @@ class ConfigSpec extends Specification with CatsEffect {
             "localhost:9092",
             "",
             Set(),
-            Map("acks" -> "all"),
+            producerDefaults,
             None
           )
         ),
@@ -154,7 +158,8 @@ class ConfigSpec extends Specification with CatsEffect {
           Map(
             "auto.offset.reset" -> "earliest",
             "enable.auto.commit" -> "false",
-            "group.id" -> "enrich"
+            "group.id" -> "enrich",
+            "metadata.recovery.strategy" -> "none"
           )
         ),
         io.Outputs(
@@ -163,7 +168,7 @@ class ConfigSpec extends Specification with CatsEffect {
             "localhost:9092",
             "",
             Set(),
-            Map("acks" -> "all"),
+            producerDefaults,
             None
           ),
           None,
@@ -172,7 +177,7 @@ class ConfigSpec extends Specification with CatsEffect {
             "localhost:9092",
             "",
             Set(),
-            Map("acks" -> "all"),
+            producerDefaults,
             None
           )
         ),
